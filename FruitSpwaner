@@ -1,0 +1,150 @@
+
+-- DEMON DRAGON SPAWNER
+-- Standalone Roblox Studio visual
+-- Original Dragon-inspired models
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "DemonDragonSpawner"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local main = Instance.new("Frame")
+main.Size = UDim2.fromOffset(310, 250)
+main.Position = UDim2.new(0.5, -155, 0.5, -125)
+main.BackgroundColor3 = Color3.fromRGB(15, 8, 25)
+main.Parent = gui
+
+Instance.new("UICorner", main).CornerRadius =
+    UDim.new(0, 14)
+
+local outline = Instance.new("UIStroke")
+outline.Color = Color3.fromRGB(180, 50, 230)
+outline.Thickness = 2
+outline.Parent = main
+
+local function makeButton(text, y)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(0.85, 0, 0, 43)
+    button.Position = UDim2.new(0.075, 0, 0, y)
+    button.BackgroundColor3 = Color3.fromRGB(100, 25, 145)
+    button.TextColor3 = Color3.new(1, 1, 1)
+    button.Text = text
+    button.TextSize = 15
+    button.Font = Enum.Font.GothamBold
+    button.Parent = main
+    Instance.new("UICorner", button)
+    return button
+end
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 45)
+title.BackgroundTransparency = 1
+title.Text = "DEMON DRAGON SPAWNER"
+title.TextColor3 = Color3.fromRGB(220, 120, 255)
+title.TextSize = 19
+title.Font = Enum.Font.GothamBold
+title.Parent = main
+
+local function createDragon(color, leafColor, western)
+    local character = player.Character
+    if not character then return end
+
+    local root = character:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+
+    local fruit = Instance.new("Model")
+    fruit.Name = western and "Western Dragon Lookalike"
+        or "Eastern Dragon Lookalike"
+
+    local function part(name, size, position, partColor, shape)
+        local p = Instance.new("Part")
+        p.Name = name
+        p.Size = size
+        p.Position = position
+        p.Color = partColor
+        p.Shape = shape or Enum.PartType.Block
+        p.Anchored = true
+        p.CanCollide = false
+        p.Material = Enum.Material.SmoothPlastic
+        p.Parent = fruit
+        return p
+    end
+
+    local base = root.Position + root.CFrame.LookVector * 7
+
+    local body = part(
+        "Dragon Fruit Body",
+        Vector3.new(2.5, 2.5, 2.5),
+        base,
+        color,
+        Enum.PartType.Ball
+    )
+
+    -- Fruit scales
+    for i = 1, 12 do
+        local angle = i * math.pi / 6
+        local x = math.cos(angle) * 1.1
+        local z = math.sin(angle) * 1.1
+
+        local scale = part(
+            "Dragon Scale",
+            Vector3.new(0.5, 0.5, 0.5),
+            base + Vector3.new(x, 0.3, z),
+            leafColor,
+            Enum.PartType.Ball
+        )
+    end
+
+    -- Top stem
+    part(
+        "Dragon Stem",
+        Vector3.new(0.25, 0.8, 0.25),
+        base + Vector3.new(0, 1.5, 0),
+        leafColor
+    )
+
+    -- Decorative horns
+    for i = -1, 1, 2 do
+        local horn = part(
+            "Dragon Horn",
+            Vector3.new(0.3, 0.9, 0.3),
+            base + Vector3.new(i * 0.7, 1.3, 0),
+            leafColor
+        )
+        horn.CFrame *= CFrame.Angles(0, 0, i * 0.35)
+    end
+
+    fruit.Parent = workspace
+    fruit:PivotTo(CFrame.new(base))
+
+    return fruit
+end
+
+local eastern = makeButton("🐉 SPAWN EASTERN DRAGON", 65)
+local western = makeButton("🐲 SPAWN WESTERN DRAGON", 120)
+
+local close = makeButton("CLOSE", 175)
+close.BackgroundColor3 = Color3.fromRGB(70, 20, 35)
+
+eastern.MouseButton1Click:Connect(function()
+    createDragon(
+        Color3.fromRGB(35, 150, 65),
+        Color3.fromRGB(220, 190, 45),
+        false
+    )
+end)
+
+western.MouseButton1Click:Connect(function()
+    createDragon(
+        Color3.fromRGB(170, 35, 45),
+        Color3.fromRGB(245, 155, 40),
+        true
+    )
+end)
+
+close.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
